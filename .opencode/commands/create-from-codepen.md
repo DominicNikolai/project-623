@@ -97,7 +97,7 @@ From the pen data, find every external URL:
 **Steps:**
 
 1. Extract all `https://` URLs from the HTML, CSS, and JS of the pen
-2. For each URL, download the file with `curl -sL "<url>" -o "public/assets/<filename>"`
+2. For each URL, download the file with `curl -sL -H "Referer: https://codepen.io/" -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" "<url>" -o "public/assets/<filename>"` (Codepen's CDN checks the Referer header — without it you get an HTML error page instead of the real file)
 3. Rewrite every reference in `<style>` and `<template>` from the full URL to `/assets/<filename>`
 4. Remove any CSS `@font-face` blocks that reference external URLs — move them to global CSS or embed them properly
 5. Remove any CSS `url("https://...")` noise-texture patterns since those are unique to each external host and won't work locally
