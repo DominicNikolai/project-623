@@ -99,9 +99,7 @@
   import { gsap } from 'gsap';
   import Draggable from 'gsap/Draggable';
   import { InertiaPlugin } from 'gsap/InertiaPlugin';
-
   gsap.registerPlugin(Draggable, InertiaPlugin);
-
   const shapes = gsap.utils.toArray<HTMLElement>('.flair');
   const dragDistancePerRotation = 2000;
   const proxy = document.createElement('div');
