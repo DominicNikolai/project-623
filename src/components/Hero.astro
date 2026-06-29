@@ -1,0 +1,159 @@
+<div class='container'>
+  <div class='carousel'>
+    <div class='flair'></div>
+    <div class='flair flair--2'></div>
+    <div class='flair flair--3'></div>
+    <div class='flair flair--4'></div>
+    <div class='flair flair--23'></div>
+    <div class='flair flair--6'></div>
+  </div>
+</div>
+
+<style>
+  :global(:root) {
+    --mid: #888;
+    --light: #ccc;
+  }
+  :global(html),
+  :global(body) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  :global(svg) {
+    overflow: visible;
+    height: 100%;
+    width: 100%;
+  }
+  :global(path) {
+    stroke-width: 2;
+    stroke: var(--light);
+  }
+  :global(#hippo),
+  :global(#elephant),
+  :global(#star) {
+    visibility: hidden;
+  }
+
+  .container {
+    position: relative;
+    width: 90vw;
+    height: 90vh;
+    max-width: 90vh;
+    max-height: 90vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .carousel {
+    position: relative;
+    width: 100%;
+    height: 80%;
+    perspective: 800px;
+    transform-style: preserve-3d;
+    transform: rotateX(-20deg);
+  }
+
+  .carousel .flair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 38%;
+    height: 38%;
+  }
+
+  .flair {
+    width: 100px;
+    height: 100px;
+    background-image: url('/assets/flair.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    will-change: transform;
+  }
+
+  .flair--2 {
+    background-image: url('/assets/flair-2.png');
+  }
+  .flair--3 {
+    background-image: url('/assets/flair-3.png');
+  }
+  .flair--4 {
+    background-image: url('/assets/flair-4.png');
+  }
+  .flair--23 {
+    background-image: url('/assets/flair-23.png');
+  }
+  .flair--6 {
+    background-image: url('/assets/flair-6.png');
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import Draggable from 'gsap/Draggable';
+  import { InertiaPlugin } from 'gsap/InertiaPlugin';
+
+  gsap.registerPlugin(Draggable, InertiaPlugin);
+
+  const shapes = gsap.utils.toArray<HTMLElement>('.flair');
+  const dragDistancePerRotation = 2000;
+  const proxy = document.createElement('div');
+  const progressWrap = gsap.utils.wrap(0, 1);
+  const spin = gsap.fromTo(
+    shapes,
+    { rotationY: (i: number) => (i * 360) / shapes.length },
+    { rotationY: '-=360', duration: 20, ease: 'none', repeat: -1 }
+  );
+
+  let startProgress = 0;
+
+  Draggable.create(proxy, {
+    trigger: '.carousel',
+    type: 'x',
+    inertia: true,
+    allowNativeTouchScrolling: true,
+    onPress() {
+      gsap.killTweensOf(spin);
+      spin.timeScale(0);
+      startProgress = spin.progress();
+    },
+    onDrag() {
+      const self = this as unknown as Draggable;
+      const p = startProgress + (self.startX - self.x) / dragDistancePerRotation;
+      spin.progress(progressWrap(p));
+    },
+    onThrowUpdate() {
+      const self = this as unknown as Draggable;
+      const p = startProgress + (self.startX - self.x) / dragDistancePerRotation;
+      spin.progress(progressWrap(p));
+    },
+    onRelease() {
+      if (!this.tween || !this.tween.isActive()) {
+        gsap.to(spin, { timeScale: 1, duration: 1 });
+      }
+    },
+    onThrowComplete() {
+      gsap.to(spin, { timeScale: 1, duration: 1 });
+    }
+  });
+
+  function adjustRadius() {
+    const radius = Math.min(window.innerWidth, window.innerHeight) * 0.45;
+    gsap.set(shapes, {
+      xPercent: -50,
+      yPercent: -50,
+      x: 0,
+      y: 0,
+      transformOrigin: `50% 50% ${-radius}px`
+    });
+  }
+  adjustRadius();
+  window.addEventListener('resize', adjustRadius);
+</script>
